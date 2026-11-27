@@ -75,8 +75,8 @@ public class AchieveHueGoal implements Mechanism {
   private static final String fullClassName = MethodHandles.lookup().lookupClass().getCanonicalName();
   static
   {
-    System.out.println("Loading: " + fullClassName);
-    System.out.println("WPILib version " + org.wpilib.system.WPILibVersion.Version + " (Java)");
+    IO.println("Loading: " + fullClassName);
+    IO.println("WPILib version " + org.wpilib.system.WPILibVersion.Version + " (Java)");
   }
 
   private final PIDController m_hueController;

@@ -23,7 +23,7 @@ public class Alert {
 
     public void set(boolean display) {
         this.display = display;
-        if (display) System.out.println("[ALERT] " + group + " " + id + " " + text + " importance " + level);
+        if (display) IO.println("[ALERT] " + group + " " + id + " " + text + " importance " + level);
     }
 
     void setText(String text) {

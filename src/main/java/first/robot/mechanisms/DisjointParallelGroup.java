@@ -29,46 +29,46 @@ public class DisjointParallelGroup {
                 Mechanism Am = new Mechanism(){};
                 Command Ac  = Command.requiring(Am)
                     .executing(coroutine2 -> {
-                        System.out.println(Timer.getTimestamp() + " A1 5 sec");
+                        IO.println(Timer.getTimestamp() + " A1 5 sec");
                         coroutine2.wait(Seconds.of(5.));
-                        System.out.println(Timer.getTimestamp() + " A2 elapsed");})
+                        IO.println(Timer.getTimestamp() + " A2 elapsed");})
                     .named("Ac");
                 coroutine.fork(Ac);
 
                 Mechanism Bm = new Mechanism(){};
                 Command Bc  = Command.requiring(Bm)
                     .executing(coroutine2 -> {
-                        System.out.println(Timer.getTimestamp() + " B1 10 sec");
+                        IO.println(Timer.getTimestamp() + " B1 10 sec");
                         coroutine2.wait(Seconds.of(10.));
-                        System.out.println(Timer.getTimestamp() + " B2 elapsed");})
+                        IO.println(Timer.getTimestamp() + " B2 elapsed");})
                     .named("Bc");
                 coroutine.fork(Bc);
 
                 Mechanism Cm = new Mechanism() {};
                 Command Cc  = Command.requiring(Cm)
                     .executing(coroutine2 -> {
-                        System.out.println(Timer.getTimestamp() + " C1 15 sec");
+                        IO.println(Timer.getTimestamp() + " C1 15 sec");
                         coroutine2.wait(Seconds.of(15.));
-                        System.out.println(Timer.getTimestamp() + " C2 elapsed");})
+                        IO.println(Timer.getTimestamp() + " C2 elapsed");})
                     .named("Cc");
                 coroutine.fork(Cc);
 
                 Mechanism Dm = new Mechanism() {};
                 Command Dc  = Command.requiring(Dm)
                     .executing(coroutine2 -> {
-                        System.out.println(Timer.getTimestamp() + " D1 50 sec");
+                        IO.println(Timer.getTimestamp() + " D1 50 sec");
                         coroutine2.wait(Seconds.of(50.));
-                        System.out.println(Timer.getTimestamp() + " D2 elapsed");})
-                    .whenCanceled(() -> System.out.println(Timer.getTimestamp() + " Dc is being canceled"))
+                        IO.println(Timer.getTimestamp() + " D2 elapsed");})
+                    .whenCanceled(() -> IO.println(Timer.getTimestamp() + " Dc is being canceled"))
                     .named("Dc");
                 coroutine.fork(Dc);
 
-                System.out.println(Timer.getTimestamp() +
+                IO.println(Timer.getTimestamp() +
                     " all running commands: " + Scheduler.getDefault().getRunningCommands());
                 coroutine.wait(Seconds.of(20.));
-                System.out.println(Timer.getTimestamp() +
+                IO.println(Timer.getTimestamp() +
                     " all running commands: " + Scheduler.getDefault().getRunningCommands());
-                System.out.println(Timer.getTimestamp() +
+                IO.println(Timer.getTimestamp() +
                     " That's all folks for this example. Scheduler will take a second to clean up.");
             }
             ).named("outer")
@@ -93,7 +93,7 @@ public class DisjointParallelGroup {
                             .or(command -> command.name().equals("Cc"))
                             .or(command -> command.name().equals("Dc"))
                             .or(command -> command.name().equals("outer")));
-                    System.out.println(Timer.getTimestamp() +
+                    IO.println(Timer.getTimestamp() +
                         " Should be nothing left of Ac, Bc, Cc, Dc, and outer and that appears to be " +
                         noneRunning + ".\n" + "   All running commands:" + runningCommands);
                 }

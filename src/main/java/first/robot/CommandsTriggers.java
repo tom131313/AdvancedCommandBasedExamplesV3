@@ -75,12 +75,12 @@ public abstract class CommandsTriggers {
   private static final Command firstJob = Command.noRequirements(_ ->
       {
         firstJobTriggersSecond.setPressed(false); // add this - assuming not running a .whileTrue()
-        System.out.println("first job running to trigger second job");
+        IO.println("first job running to trigger second job");
         firstJobTriggersSecond.setPressed(true); // add this - assuming next running with some "...True()"
       }).named("firstJob");
 
   private static final Command secondJob = Command.noRequirements(_ ->
-      System.out.println("second job ran")).named("secondJob");
+      IO.println("second job ran")).named("secondJob");
 
 /**
    * Setup trigger and Get first command that triggers next command

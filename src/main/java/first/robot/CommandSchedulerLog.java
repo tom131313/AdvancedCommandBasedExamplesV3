@@ -67,7 +67,7 @@ public class CommandSchedulerLog
     private static final String m_fullClassName = MethodHandles.lookup().lookupClass().getCanonicalName();
     static
     {
-        System.out.println("Loading: " + m_fullClassName);
+        IO.println("Loading: " + m_fullClassName);
     }
 
     public enum LogsSelector
@@ -166,7 +166,7 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Scheduled " + cmd.name());
+        // IO.println(time + " Scheduled " + cmd.name());
 
         Command key = cmd;
         String requirements = cmd.requirements().stream()
@@ -174,7 +174,7 @@ public class CommandSchedulerLog
             .collect(Collectors.joining(", ", "{", "}"));
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] scheduled requiring " + requirements);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] scheduled requiring " + requirements);                    
 
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
@@ -198,8 +198,8 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Mounted " + cmd.name());
-        // m_currentCommands.forEach((cmdKey, cmdCount) -> System.out.println("Mounted " + cmdKey + " " + cmdCount));
+        // IO.println(time + " Mounted " + cmd.name());
+        // m_currentCommands.forEach((cmdKey, cmdCount) -> IO.println("Mounted " + cmdKey + " " + cmdCount));
 
         Command key = cmd;
 
@@ -216,7 +216,7 @@ public class CommandSchedulerLog
         if (keyRuns == 0) // suppress all but first
         {
             if (m_logsSelector.contains(LogsSelector.useConsole)) {
-                System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] mounted");                        
+                IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] mounted");                        
             }
             if (m_logsSelector.contains(LogsSelector.useDataLog)) {
                 m_mountedCommandLogEntry.set(key.name());             
@@ -237,14 +237,14 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Yielded " + cmd.name());
+        // IO.println(time + " Yielded " + cmd.name());
 
         Command key = cmd;
 
         if (m_currentCommands.getOrDefault(key, 0) == 1) // suppress all but first
         {
             if (m_logsSelector.contains(LogsSelector.useConsole)) {
-                System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] yielded");                        
+                IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] yielded");                        
             }
             if (m_logsSelector.contains(LogsSelector.useDataLog)) {
                 m_yieldedCommandLogEntry.set(key.name());             
@@ -261,13 +261,13 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Completed " + cmd.name());
+        // IO.println(time + " Completed " + cmd.name());
 
         Command key = cmd;
         String runs = " after " + m_currentCommands.getOrDefault(key, 0) + " runs";
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] completed" + runs);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] completed" + runs);                    
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
             m_completedCommandLogEntry.set(key.name() + runs + " at " + time);
@@ -286,13 +286,13 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Completed With Error " + cmd.name() + " exception " + exception);
+        // IO.println(time + " Completed With Error " + cmd.name() + " exception " + exception);
 
         Command key = cmd;
         String runs = " after " + m_currentCommands.getOrDefault(key, 0) + " runs";
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] completed " + runs + " with error " + exception.getMessage() + " at " + time);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] completed " + runs + " with error " + exception.getMessage() + " at " + time);                    
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
             m_completedWithErrorCommandLogEntry.set(key.name() + runs + "with error " + exception.getMessage());                    
@@ -310,13 +310,13 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Canceled" + cmd.name());
+        // IO.println(time + " Canceled" + cmd.name());
 
         Command key = cmd;
         String runs = " after " + m_currentCommands.getOrDefault(key, 0) + " runs";
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] canceled" + runs);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] canceled" + runs);                    
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
             m_canceledCommandLogEntry.set(key.name() + runs + " at " + time);                    
@@ -335,13 +335,13 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Interrupted " + cmd.name()  + " by " + byCmd.name());
+        // IO.println(time + " Interrupted " + cmd.name()  + " by " + byCmd.name());
 
         Command key = cmd;
         String interrupter = " interrupted by command " + byCmd.name() + "[" + scheduler.runId(cmd) + "]";
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "]" + interrupter);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "]" + interrupter);                    
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
             m_interruptedCommandLogEntry.set(key.name() + interrupter + " at " + time);                    
@@ -352,7 +352,7 @@ public class CommandSchedulerLog
     {
         time-= programStartTime;
 
-        // System.out.println(time + " Fork Failures by " + cmd.name());
+        // IO.println(time + " Fork Failures by " + cmd.name());
 
         Command key = cmd;
 
@@ -361,7 +361,7 @@ public class CommandSchedulerLog
             .collect(Collectors.joining(", ", "{", "}"));
 
         if (m_logsSelector.contains(LogsSelector.useConsole)) {
-            System.out.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] failed to fork " + forkFailures);                    
+            IO.println(time + " " + cmd.name() + "[" + scheduler.runId(cmd) + "] failed to fork " + forkFailures);                    
         }
         if (m_logsSelector.contains(LogsSelector.useDataLog)) {
             m_forkFailuresCommandLogEntry.set(key.name() + " at " + time + " " + forkFailures);
@@ -412,7 +412,7 @@ public class CommandSchedulerLog
         {
             // log last occurrence of previous with total
             if (m_logsSelector.contains(LogsSelector.useConsole)) {
-                System.out.println("previously " + cmdNamePrevious + " |LED pattern| changed " + cmdNameCountRepeats + " times " + cmdRequirementsPrevious);                    
+                IO.println("previously " + cmdNamePrevious + " |LED pattern| changed " + cmdNameCountRepeats + " times " + cmdRequirementsPrevious);                    
             }
             if (m_logsSelector.contains(LogsSelector.useDataLog)) {
                 m_changedLEDLogEntry.set("previously " + cmdNamePrevious + " |LED pattern| changed " + cmdNameCountRepeats + " times " + cmdRequirementsPrevious);
@@ -423,11 +423,11 @@ public class CommandSchedulerLog
 
             long time = RobotController.getTime() - programStartTime;
 
-            // System.out.println(time + " LED pattern changed by " + cmdName);
+            // IO.println(time + " LED pattern changed by " + cmdName);
 
             // log first occurrence of current
             if (m_logsSelector.contains(LogsSelector.useConsole)) {
-                System.out.println(time + " " + cmdName + " |LED pattern| changed " + cmdRequirements);                    
+                IO.println(time + " " + cmdName + " |LED pattern| changed " + cmdRequirements);                    
             }
             if (m_logsSelector.contains(LogsSelector.useDataLog)) {
                 m_changedLEDLogEntry.set(cmdName + " |LED pattern| changed at " + time + " " + cmdRequirements);
@@ -452,7 +452,7 @@ public class CommandSchedulerLog
                 if (logEnabled)
                 {
                     // examples of debug logging and suppressing huge excess output so the good stuff is easier to find
-                    // System.out.println("[SchedulerEvent] " + event); // trivial logging to console; it works and is complete but many Mounted and Yielded
+                    // IO.println("[SchedulerEvent] " + event); // trivial logging to console; it works and is complete but many Mounted and Yielded
                     // if (event.toString().contains("Achieve Hue Display")) return; // suppress unneeded command data
                     switch (event) { // a smarter formatting to hold down excess output
                         case SchedulerEvent.Scheduled(var cmd, var time) -> logCommandScheduled(cmd, time);
@@ -469,7 +469,7 @@ public class CommandSchedulerLog
                 {
                     e.printStackTrace();
                     logEnabled = false; // some error so stop the logging
-                    System.out.println("ERROR STOPPED COMMAND LOGGING");
+                    IO.println("ERROR STOPPED COMMAND LOGGING");
                 }
                 }
             );

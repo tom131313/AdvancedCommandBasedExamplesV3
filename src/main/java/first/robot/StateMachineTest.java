@@ -118,13 +118,13 @@ public class StateMachineTest {
       return 
         Command.noRequirements(coroutine -> {
           int count = 0;
-          System.out.println(name + " " + count + " initialize");
+          IO.println(name + " " + count + " initialize");
           while(count < 4 || name.startsWith("unlimited")) {
             ++count;
-            System.out.println(name + " " + count);
+            IO.println(name + " " + count);
             coroutine.yield();
           }
-          System.out.println(name + " " + count + " end");            
+          IO.println(name + " " + count + " end");            
         }
         ).named("testFSM " + name);
     }

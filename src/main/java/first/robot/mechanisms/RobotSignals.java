@@ -67,7 +67,7 @@ public class RobotSignals {
   private static final String fullClassName = MethodHandles.lookup().lookupClass().getCanonicalName();
   static
   {
-    System.out.println("Loading: " + fullClassName);
+    IO.println("Loading: " + fullClassName);
   }
 
   /**
@@ -353,7 +353,7 @@ public class RobotSignals {
             // can't ever get here
           })
       .whenCanceled(() ->
-            System.out.println("Who canceled me (LEDViewEnableDisable LED default command)? Probably a cancelAll but I will live again immediately."))
+            IO.println("Who canceled me (LEDViewEnableDisable LED default command)? Probably a cancelAll but I will live again immediately."))
       .named("EnableDisable LED Default");
     }
   }  

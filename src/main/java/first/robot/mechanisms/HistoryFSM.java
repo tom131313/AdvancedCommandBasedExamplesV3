@@ -136,11 +136,11 @@ public class HistoryFSM implements Mechanism {
   private void verificationPrint() {
 
     m_robotSignals.m_view.forEach((LEDaddress, red, green, blue) ->
-      System.out.println(LEDaddress + " " + red + " " + green + " " + blue)); // debugging dump for this view
+      IO.println(LEDaddress + " " + red + " " + green + " " + blue)); // debugging dump for this view
 
-    System.out.println("current time " + System.currentTimeMillis());
+    IO.println("current time " + System.currentTimeMillis());
     for (int i = 0; i < m_lastTimeHistoryOfColors.size(); i++) {
-      System.out.println(i + " " + m_lastTimeHistoryOfColors.get(i).toLongString());
+      IO.println(i + " " + m_lastTimeHistoryOfColors.get(i).toLongString());
     }
   }    
 }
