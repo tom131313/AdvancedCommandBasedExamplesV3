@@ -1,4 +1,5 @@
 {
+  "System Joysticks": {"window": {"enabled": false}},
   "keyboardJoysticks": [{
     "axisConfig": [{
       "decKey": 546,
@@ -36,8 +37,7 @@
     }],
     "axisCount": 2,
     "buttonCount": 4,
-    "buttonKeys": [558, 597, 599, 600],
-    "povCount": 0
+    "buttonKeys": [558, 597, 599, 600]
   }, {
     "axisConfig": [{
       "decKey": 513,
@@ -48,12 +48,6 @@
     }],
     "axisCount": 2,
     "buttonCount": 6,
-    "buttonKeys": [521, 519, 517, 522, 520, 518],
-    "povCount": 0
-  }, {
-    "axisCount": 0,
-    "buttonCount": 0,
-    "povCount": 0
-  }],
-  "robotJoysticks": [{"guid": "0300fa675e0400008e02000010017801"}]
+    "buttonKeys": [521, 519, 517, 522, 520, 518]
+  }]
 }

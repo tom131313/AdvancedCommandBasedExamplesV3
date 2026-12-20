@@ -5,6 +5,7 @@ import static org.wpilib.units.Units.Seconds;
 
 import org.wpilib.units.measure.Time;
 // import org.wpilib.util.Alert;
+import org.wpilib.util.Alert;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
@@ -111,10 +112,6 @@ public final class Constants {
      * ALERTS
      */
     public static final class Alerts {
-        
-        public static final Alert COMMAND_LOGGING = new Alert("Log Commands", "1", "No Command Logging Selected", Alert.Level.LOW);
-        public static final Alert MOUNTED_ERROR = new Alert("Log Commands", "2", "", Alert.Level.HIGH);
-    
         public static final Alert NOT_ALL_EXAMPLES = new Alert("Example not selected", "1", "Not all; only selected ones running", Alert.Level.LOW);
         public static final Alert TRIGGER_NEXT_COMMAND = new Alert("Example not selected", "2", "First job Triggers Second", Alert.Level.LOW);
         public static final Alert MOORE_FSM_LIGHTBAR = new Alert("Example not selected", "3", "Moore FSM Light Bar", Alert.Level.LOW);

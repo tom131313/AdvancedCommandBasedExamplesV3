@@ -16,6 +16,7 @@ import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StringEntry;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.RobotController;
+import org.wpilib.util.Alert;
 import org.wpilib.util.WPIUtilJNI;
 
 /**

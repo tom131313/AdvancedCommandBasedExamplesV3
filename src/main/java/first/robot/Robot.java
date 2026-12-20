@@ -258,8 +258,6 @@ public class Robot extends OpModeRobot {
     // The TimedRobot also provides a different addPeriodic() that may have a different period
     //  (faster or slower) and an offset from the Robot loop timing.
     scheduler.addPeriodic(m_robotContainer::runBeforeTheCommands);
-    //FIXME patch:
-    disabledInit(); // patch error in WPILib 2027 alpha7 -- remove when fixed
   }
 
   /**
@@ -273,7 +271,7 @@ public class Robot extends OpModeRobot {
   
   /** Function called once during robot initialization in simulation. */
   @Override
-  public void simulationInit() {}
+  public void simulationStart() {}
 
   /** Function called periodically in simulation. */
   @Override
@@ -289,20 +287,9 @@ public class Robot extends OpModeRobot {
     schedulerLog.append(scheduler); // dumps info to NT but bug in 2027 alpha7 causes DataLog to show <invalid> instead of the good NT data that does show but passes by quickly!
   }
 
-  //FIXME bug in 2027 alpha7 OpMode this method isn't run the first time.
-  // must enable then disable for it to run; patch is to run it from robot constructor
   /** Function called once when the robot becomes disabled. */
   @Override
-  public void disabledInit() {
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
-    IO.println("disabled Init");
+  public void disabledStart() {
     // demonstrate how to run disabled, regardless of OpMode selection.
     lightBar = CommandsTriggers.lightBar(); // save command to cancel it later
     scheduler.schedule(lightBar);
@@ -314,7 +301,7 @@ public class Robot extends OpModeRobot {
 
   /** Function called once when the robot exits disabled state, regardless of OpMode selection. */
   @Override
-  public void disabledExit() {
+  public void disabledEnd() {
     scheduler.cancel(lightBar); // example is to demonstrate for disabled only
   }
 
