@@ -94,7 +94,7 @@ public class MooreLikeFSM implements Mechanism {
    * 
    * @param robotSignals the LED View for the Scanner
    * @param period Specify the speed of the Scanner (suggest about 2.)
-   * @param color Specify the color of the Scanner (suggest Color.kRed)
+   * @param color Specify the color of the Scanner (suggest Color.RED)
    */
   public MooreLikeFSM(LEDView robotSignals, Time period, Color color) {
     m_robotSignals = robotSignals;

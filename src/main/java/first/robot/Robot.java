@@ -192,7 +192,7 @@
  */
 
 /*
- * This example program runs in real (untested) or simulated (tested) mode of the 2027 alpha7 WPILib.
+ * This example program runs in real or simulated  mode of the 2027 beta WPILib.
  *
  * This is a refactor and extension of code donated by ChiefDelphi @illinar. It is intended to
  * demonstrate good programming based on @Oblarg's rules and comments by @Amicus1.

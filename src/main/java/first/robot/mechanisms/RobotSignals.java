@@ -113,6 +113,8 @@ public class RobotSignals {
 
     m_strip = new AddressableLED(LEDlayout.addressableLedPort);
     m_strip.setLength(m_length);
+    m_strip.setColorOrder(LEDlayout.colorOrder);
+
     m_bufferLED = new AddressableLEDBuffer(m_length); // buffer for all of the LEDs
 
     // Create the LEDViews of the LED buffer.

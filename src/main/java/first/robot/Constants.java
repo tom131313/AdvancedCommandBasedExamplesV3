@@ -3,8 +3,8 @@ package first.robot;
 import static org.wpilib.units.Units.Milliseconds;
 import static org.wpilib.units.Units.Seconds;
 
+import org.wpilib.hardware.led.AddressableLED.ColorOrder;
 import org.wpilib.units.measure.Time;
-// import org.wpilib.util.Alert;
 import org.wpilib.util.Alert;
 
 /**
@@ -40,6 +40,7 @@ public final class Constants {
     public static final class LEDlayout {
 
         public static final int addressableLedPort = 5; // Any SystemCore Smart DIO physical port works for LEDs
+        public static final ColorOrder colorOrder = ColorOrder.RGB; // set for your LED strip - note that simulation is always RGB
 
         /**
          * Layout by LED number of the single physical buffer into multiple logical views or mechanisms.
