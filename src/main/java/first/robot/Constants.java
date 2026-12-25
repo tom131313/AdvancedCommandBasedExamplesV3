@@ -40,7 +40,7 @@ public final class Constants {
     public static final class LEDlayout {
 
         public static final int addressableLedPort = 5; // Any SystemCore Smart DIO physical port works for LEDs
-        public static final ColorOrder colorOrder = ColorOrder.RGB; // set for your LED strip - note that simulation is always RGB
+        public static final ColorOrder colorOrder = ColorOrder.RGB; // set for your LED strip - ignored for simulation which is always true color
 
         /**
          * Layout by LED number of the single physical buffer into multiple logical views or mechanisms.

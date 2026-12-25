@@ -68,7 +68,9 @@ public class StateMachineTest {
 
     public static Command testFSM() {
 
-        // Force the initial simulation state to false (low) otherwise initial state wouldn't start
+        // Force the initial simulation state to false (low) otherwise initial state wouldn't start.
+        // Real hardware will exhibit the same behavior but at least you can control the state of the
+        // switches before initiating the command.
          if (RobotBase.isSimulation()) {
             DIOSim diSwitchSimInitialization = new DIOSim(diSwitchStates);
             diSwitchSimInitialization.setValue(false);
@@ -106,7 +108,23 @@ public class StateMachineTest {
 
         tester.setInitialState(state1);
 
-        return tester;
+        return /* tester; */
+          /**
+           * This is a wrapper for this StateMachine so we can check initial conditions and indicate
+           * when the command completes.
+           */
+          Command.noRequirements(coroutine ->
+            {
+              if (diSwitchStates.get() || diQuitUnlimited.get() || diExit.get())
+              {
+                IO.println("StateMachineTest will skip states real fast with channels " +
+                  diSwitchStates.getChannel() + ", " + diQuitUnlimited.getChannel() + " or " + 
+                  diExit.getChannel() + " set to true/high");
+              }
+              coroutine.await(tester); // run the state machine
+            })
+            .whenExited(() -> IO.println("StateMachineTest command completed"))
+            .named("StateMachineTest Wrapper");
     }
 
     /**
