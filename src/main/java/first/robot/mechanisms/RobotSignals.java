@@ -14,6 +14,7 @@ import org.wpilib.hardware.led.AddressableLED;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.hardware.led.AddressableLEDBufferView;
 import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.telemetry.Telemetry;
 import org.wpilib.util.Color;
 
 import first.robot.Constants.Alerts;
@@ -88,8 +89,9 @@ public class RobotSignals {
 
   private final Scheduler scheduler = Scheduler.getDefault();
   private final AddressableLED m_strip;
-  private final AddressableLEDBuffer m_bufferLED;
+  private AddressableLEDBuffer m_bufferLED = null;
   private static int m_length = 0; // length of the buffer - last LED used + 1 for the number 0 LED
+  private String[] fakeLEDs; // view LED colors in Elastic (especially good if no real LEDs)
 
   EnumSet<ExamplesSelector> examplesSelector;
   
@@ -143,6 +145,8 @@ public class RobotSignals {
                           Optional.of(new LEDViewKnightRider(LEDViewPlacement.KNIGHT_RIDER)) : Optional.empty();
 
     scheduler.addPeriodic(this::runBeforeTheCommands);
+
+    fakeLEDs = new String[m_bufferLED.getLength()];
   }
 
   /**
@@ -160,6 +164,13 @@ public class RobotSignals {
 
     // run periodically to send the complete buffer changes to the LEDs
     m_strip.setData(m_bufferLED);
+
+    /* fake LEDs to view in Elastic if the real Systemcore hardware doesn't have an LED panel */
+    m_bufferLED.forEach((LEDaddress, red, green, blue) ->
+     {
+        fakeLEDs[LEDaddress] = new Color(red, green, blue).toHexString();
+     });
+    Telemetry.log("Fake LEDs", fakeLEDs);
   }
 
   /** LED view resource -- a segment within the whole LED device */

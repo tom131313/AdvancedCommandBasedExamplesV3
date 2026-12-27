@@ -192,7 +192,7 @@
  */
 
 /*
- * This example program runs in real or simulated  mode of the 2027 beta WPILib.
+ * This example program runs in real or simulated mode of the 2027 beta WPILib.
  *
  * This is a refactor and extension of code donated by ChiefDelphi @illinar. It is intended to
  * demonstrate good programming based on @Oblarg's rules and comments by @Amicus1.
@@ -285,6 +285,10 @@ public class Robot extends OpModeRobot {
     RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
   }
 
+  /** Function called periodically while the robot is enabled and there is a current opmode. */
+  @Override
+  public void enabledPeriodic() {}
+
   /** Function called once when the robot becomes disabled. */
   @Override
   public void disabledStart() {
@@ -307,12 +311,18 @@ public class Robot extends OpModeRobot {
    * Function called periodically anytime when no opmode is selected, including when the Driver
    * Station is disconnected.
    */
+  @Override 
   public void nonePeriodic() {}
   
+  @Override 
   public void close() {  
     super.close();
   }
 
+  /**
+   * Robot container getter
+   * @return robot container
+   */
   public RobotContainer getRobotContainer() {
     return m_robotContainer;
   }  
