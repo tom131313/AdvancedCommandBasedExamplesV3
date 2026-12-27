@@ -213,7 +213,6 @@ package first.robot;
 
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
-import org.wpilib.datalog.ProtobufLogEntry;
 import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.epilogue.NotLogged;
@@ -224,12 +223,12 @@ import first.robot.OpModes.AutoExamples;
 
 @Logged
 public class Robot extends OpModeRobot {
-
   // Store the scheduler in a field for Epilogue to pick up and log for us
   private final Scheduler scheduler = Scheduler.getDefault();
 
-  private final ProtobufLogEntry<Scheduler> schedulerLog =
-      ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
+  // not implemented in Datalog Tool so maybe it's not useful. AdvantageScope maybe uses this?
+  // private final ProtobufLogEntry<Scheduler> schedulerLog =
+  //     ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
 
   private RobotContainer m_robotContainer = new RobotContainer(super::addPeriodic);
 
@@ -267,7 +266,6 @@ public class Robot extends OpModeRobot {
    * connected, such as needing the alliance information.
    */
   public void driverStationConnected() {}
-
   
   /** Function called once during robot initialization in simulation. */
   @Override
@@ -281,10 +279,10 @@ public class Robot extends OpModeRobot {
   @Override
   public void robotPeriodic() {
     scheduler.run(); // check all triggers and run all scheduled commands
-
     // Update telemetry
     Epilogue.update(this);
-    schedulerLog.append(scheduler); // dumps info to NT but bug in 2027 alpha7 causes DataLog to show <invalid> instead of the good NT data that does show but passes by quickly!
+    // schedulerLog.append(scheduler); // dumps info to NT but DataLog Tool shows <invalid> (not implemented)
+    SchedulerLogTeam.schedulerLogEntry();
   }
 
   /** Function called once when the robot becomes disabled. */

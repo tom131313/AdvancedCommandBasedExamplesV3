@@ -3,9 +3,9 @@ package first.robot.OpModes;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
 
+import first.robot.Constants.Alerts;
 import first.robot.Robot;
 import first.robot.RobotContainer;
-import first.robot.Constants.Alerts;
 import first.robot.mechanisms.DisjointParallelGroup;
 
 @Teleop(name = "Teleop Examples", group = "Group 1")
