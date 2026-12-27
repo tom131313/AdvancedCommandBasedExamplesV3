@@ -10,18 +10,31 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Scheduler.ScheduleResult;
 import org.wpilib.command3.SchedulerEvent;
+import org.wpilib.command3.proto.ProtobufCommands.ProtobufScheduler;
 import org.wpilib.driverstation.DriverStation;
+import org.wpilib.networktables.GenericEntry;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StringEntry;
+import org.wpilib.networktables.Topic;
 import org.wpilib.system.DataLogManager;
 import org.wpilib.system.RobotController;
 import org.wpilib.util.Alert;
 import org.wpilib.util.WPIUtilJNI;
 
+import us.hebi.quickbuf.InvalidProtocolBufferException;
+
 /**
  * Log Command Scheduler actions for command events of scheduled, mounted, yielded, completed,
  *  completed with error, canceled, and interrupted.
+ * 
+ * This class also logs the Scheduler log from the ProtoBuf. This is redundant to the standard
+ *  scheduler log except the DataLog Tool won't unpack the Protobuf compressed schema (not implemented)
+ *  despite it being documented in the WPILib Telemetry documentation. So this class formats the
+ *  compressed data as text and throws the text into the datalog so DataLog Tool can handle it. It's
+ *  a lot of text so the print to console isn't preformed for these messages. This version of the
+ *  scheduler log must be polled to get output. Also, the log to the useDataLog must be set true.
+ * 
  * <p>Note that there are other datalog options available besides this class and the logging of these
  *  command scheduler event may be in addition to other logging options.
  * <p>This class along with other datalog features could be used this way:
@@ -32,8 +45,8 @@ class Robot:
     private final Scheduler scheduler = Scheduler.getDefault();
     private final RobotContainer robotContainer = new RobotContainer(this);
 
-    private final ProtobufLogEntry<Scheduler> schedulerLog =
-      ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
+    //private final ProtobufLogEntry<Scheduler> schedulerLog =
+    //  ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
 
     // Start recording to data log
     DataLogManager.start();
@@ -43,9 +56,10 @@ class Robot:
     DriverStation.startDataLog(DataLogManager.getLog(), true);
 
     // periodically:
-    schedulerLog.append(scheduler); // dumps some scheduler info to NT but bug in 2027 alpha7 causes DataLog to show <invalid> instead of the good NT data that does show but passes by quickly!
+    //schedulerLog.append(scheduler); // dumps info to NT but DataLog Tool shows &ltinvalid&gt (not implemented)
+    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
 
-class RobotContainer:
+    class RobotContainer:
     // this is configuration code that could be put in a config file
     //Choices Of Destinations of Command Logging
     // public static EnumSet<LogsSelector> logsSelector =
@@ -76,14 +90,17 @@ public class CommandSchedulerLog
         useConsole, useDataLog
     };
 
-    private static final Alert COMMAND_LOGGING_OFF = new Alert("Log Commands", "1", "No Command Logging Selected", Alert.Level.LOW);
-    private static final Alert MOUNTED_ERROR = new Alert("Log Commands", "2", "", Alert.Level.HIGH);
+    private static final Alert COMMAND_LOGGING_OFF = new Alert("Log Commands", "1",
+     "No Command Logging Selected", Alert.Level.LOW);
+    private static final Alert MOUNTED_ERROR = new Alert("Log Commands", "2",
+     "", Alert.Level.HIGH);
 
     private final Scheduler scheduler = Scheduler.getDefault();
     private final long programStartTime = WPIUtilJNI.getProgramStartTime();
     private EnumSet<LogsSelector> m_logsSelector;
     private final HashMap<Command, Integer> m_currentCommands = new HashMap<Command, Integer>();
-    private final NetworkTable m_nt;
+    private final NetworkTable m_ntTeam;
+    private final NetworkTableInstance m_nt;
     private final StringEntry m_scheduledCommandLogEntry;
     private final StringEntry m_mountedCommandLogEntry;
     private final StringEntry m_yieldedCommandLogEntry;
@@ -93,8 +110,12 @@ public class CommandSchedulerLog
     private final StringEntry m_interruptedCommandLogEntry;
     private final StringEntry m_forkFailuresCommandLogEntry;
     private final StringEntry m_changedLEDLogEntry;
+    private final StringEntry m_schedulerCommandLogEntrygLog;
 
     public boolean logEnabled = true; // quick disconnect
+    
+    private static Topic schedulerTopic = null;
+    private static GenericEntry schedulerEntry = null;
 
     /**
      * Command Event Loggers
@@ -124,18 +145,20 @@ public class CommandSchedulerLog
             DataLogManager.logNetworkTables(true); // CAUTION - this puts all NT to the DataLog
         }
 
-        final String networkTableName = "Team4237"; //FIXME change to your favorite name
-        m_nt = NetworkTableInstance.getDefault().getTable(networkTableName);
-        m_scheduledCommandLogEntry = m_nt.getStringTopic("Commands/scheduled").getEntry("");
-        m_mountedCommandLogEntry = m_nt.getStringTopic("Commands/mounted").getEntry("");
-        m_yieldedCommandLogEntry = m_nt.getStringTopic("Commands/yielded").getEntry("");
-        m_completedCommandLogEntry = m_nt.getStringTopic("Commands/completed").getEntry("");
-        m_completedWithErrorCommandLogEntry = m_nt.getStringTopic("Commands/completedWithError").getEntry("");
-        m_canceledCommandLogEntry = m_nt.getStringTopic("Commands/canceled").getEntry("");
-        m_interruptedCommandLogEntry = m_nt.getStringTopic("Commands/interrupted").getEntry("");
-        m_forkFailuresCommandLogEntry = m_nt.getStringTopic("Commands/forkFailures").getEntry("");
-        m_changedLEDLogEntry = m_nt.getStringTopic("Commands/changedLED").getEntry("");
+        final String networkTableName = "Team";
+        m_nt = NetworkTableInstance.getDefault();
+        m_ntTeam = m_nt.getTable(networkTableName);
 
+        m_scheduledCommandLogEntry = m_ntTeam.getStringTopic("Commands/scheduled").getEntry("");
+        m_mountedCommandLogEntry = m_ntTeam.getStringTopic("Commands/mounted").getEntry("");
+        m_yieldedCommandLogEntry = m_ntTeam.getStringTopic("Commands/yielded").getEntry("");
+        m_completedCommandLogEntry = m_ntTeam.getStringTopic("Commands/completed").getEntry("");
+        m_completedWithErrorCommandLogEntry = m_ntTeam.getStringTopic("Commands/completedWithError").getEntry("");
+        m_canceledCommandLogEntry = m_ntTeam.getStringTopic("Commands/canceled").getEntry("");
+        m_interruptedCommandLogEntry = m_ntTeam.getStringTopic("Commands/interrupted").getEntry("");
+        m_forkFailuresCommandLogEntry = m_ntTeam.getStringTopic("Commands/forkFailures").getEntry("");
+        m_schedulerCommandLogEntrygLog = m_ntTeam.getStringTopic("Commands/scheduler").getEntry("");
+        m_changedLEDLogEntry = m_ntTeam.getStringTopic("Commands/changedLED").getEntry("");
        
         // Start recording to data log
         DataLogManager.start();
@@ -478,6 +501,37 @@ public class CommandSchedulerLog
         else {
             COMMAND_LOGGING_OFF.set(true);
         }
+    }
+
+    /**
+     * Log the Scheduler Log Message
+     * This method must be polled as opposed to the other logging methods that are event driven.
+     * <p>Thus, this Scheduler logging can be supressed by not polling it, logEnabled = false, or
+     * not selecting useDataLog.
+     */
+    public void schedulerLogEntry()
+    {
+        if (!logEnabled ||  !m_logsSelector.contains(LogsSelector.useDataLog))
+        {
+            return;
+        }
+
+        if (schedulerTopic == null) // first time switch; topic wasn't ready until now
+        {
+        schedulerTopic = m_nt.getTopic("/Telemetry/Robot/scheduler");
+        schedulerEntry = schedulerTopic.getGenericEntry();
+        }
+            var schedulerEntryData = schedulerEntry.getRaw(new byte[]{0});
+            var snapshot = new SchedulerSnapshot();
+            try {// parseFrom throws an IOException subclass on bad data, so catch or declare it.
+                SchedulerSnapshot.unpackInto(snapshot, ProtobufScheduler.parseFrom(schedulerEntryData));
+            } catch (InvalidProtocolBufferException e) {
+                e.printStackTrace();
+            }
+            m_schedulerCommandLogEntrygLog.set(
+                "queued " + snapshot.queued +
+                " running " + snapshot.running +
+                " last time " + snapshot.lastTimeMs);
     }
 }
 /*

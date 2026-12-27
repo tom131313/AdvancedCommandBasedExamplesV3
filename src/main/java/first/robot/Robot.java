@@ -282,7 +282,7 @@ public class Robot extends OpModeRobot {
     // Update telemetry
     Epilogue.update(this);
     // schedulerLog.append(scheduler); // dumps info to NT but DataLog Tool shows <invalid> (not implemented)
-    SchedulerLogTeam.schedulerLogEntry();
+    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
   }
 
   /** Function called once when the robot becomes disabled. */
