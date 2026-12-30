@@ -226,7 +226,32 @@ public class Robot extends OpModeRobot {
   // Store the scheduler in a field for Epilogue to pick up and log for us
   private final Scheduler scheduler = Scheduler.getDefault();
 
-  // not implemented in Datalog Tool so maybe it's not useful. AdvantageScope maybe uses this?
+  // The Scheduler can produce a log of its actions in ProtoBuf packed format. The Data Log Tool
+  // will not unpack these data and shows <invalid> for the output. AdvantageScope will correctly
+  // unpack the data.
+
+  // A text version of these data is made herein and can be logged. Being text, Data Log Tool will
+  // extract the data (and of course advantageScope will also).
+
+  // To activate the text logging of the Scheduler, the ProtoBuf logging must first be activated.
+  // The Scheduler logging data is activated by either of two methods:
+  // 1. With the Scheduler referenced by a field variable such as in this example, the @Logged
+  //    telemetry function will activate the Scheduler log that can be read by AdvantageScope but
+  //    shows <invalid> from DataLog Tool output.
+  // 2. Add these two statements as documented by WPILib telemetry:
+  //    private final ProtobufLogEntry<Scheduler> schedulerLog =
+  //        ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
+  //    and periodically run: schedulerLog.append(scheduler);
+
+  // The text version of the Scheduler logging can further be formated and put into NT from the above
+  // produced log:
+  // periodically run after the Scheduler log is made:
+  //  RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
+  // An essentially similar logging of textual SCheduler data can be made with an NT listener. That
+  // code is included but not used as it is redundant results to the polled data formatter.
+
+
+  // using @Logged in this project so this statement is not required:
   // private final ProtobufLogEntry<Scheduler> schedulerLog =
   //     ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
 
@@ -281,8 +306,14 @@ public class Robot extends OpModeRobot {
     scheduler.run(); // check all triggers and run all scheduled commands
     // Update telemetry
     Epilogue.update(this);
-    // schedulerLog.append(scheduler); // dumps info to NT but DataLog Tool shows <invalid> (not implemented)
-    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
+    // The Scheduler log is always put to NT - at least when Telemetry is on this
+    // So tThe following statement doesn't seem to be needed.
+    // But DataLog Tool shows <invalid> (not implemented) so that cannot be used to view the data.
+    // But AdvantageScope does parse the data correctly.
+    // Or use the text parser version of the Scheduler log that is included herein.
+    // using @Logged in this project so this statement is not required:
+    // schedulerLog.append(scheduler);
+    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry(); // polled version of text scheduler log
   }
 
   /** Function called periodically while the robot is enabled and there is a current opmode. */

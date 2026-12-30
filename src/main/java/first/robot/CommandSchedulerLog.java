@@ -168,6 +168,9 @@ public class CommandSchedulerLog
         DriverStation.startDataLog(DataLogManager.getLog(), true);
 
         configureCommandLogs();
+
+        // essemntially simialar to the polled version so don't run this
+        // schedulerLogEntryListenerCallback();
     }
 
     /**
@@ -503,35 +506,87 @@ public class CommandSchedulerLog
         }
     }
 
+    // Essentially similar to the polled version below
+    // /**
+    //  * Create text format of the ProtoBuf SCheduler log
+    //  */
+    // public void schedulerLogEntryListenerCallback()
+    // {
+    // NetworkTable table = m_nt.getTable("/Telemetry/Robot");
+    //     table.addListener(
+    //     "scheduler",
+    //     EnumSet.of(NetworkTableEvent.Kind.VALUE_ALL),
+    //     // (tablex, key, event) -> {
+    //     //   byte[] value = event.valueData.value.getRaw();
+    //     //   // value.getValue() returns the underlying Java Object (e.g., String, String[], etc.)
+    //     //   System.out.println("Updated " + key + " value: " + Arrays.toString(value));
+    //     // });
+    //     (_, _, event) -> {
+    //         var schedulerEntryData = event.valueData.value.getRaw();
+    //         //   System.out.println(Arrays.toString(schedulerEntryData));
+    //         var snapshot = new SchedulerSnapshot();
+    //         try {// parseFrom throws an IOException subclass on bad data, so catch or declare it.
+    //             SchedulerSnapshot.unpackInto(snapshot, ProtobufScheduler.parseFrom(schedulerEntryData));
+    //         } catch (InvalidProtocolBufferException e) {
+    //             e.printStackTrace();
+    //         }
+    //         // IO.println(
+    //         //     "queued " + snapshot.queued +
+    //         //     " running " + snapshot.running +
+    //         //     " last time " + snapshot.lastTimeMs);
+    //         m_schedulerCommandLogEntrygLog.set(
+    //             "queued " + snapshot.queued +
+    //             " running " + snapshot.running +
+    //             " last time " + snapshot.lastTimeMs);
+    //         });
+    // }
+
     /**
-     * Log the Scheduler Log Message
+     * Create text format of the ProtoBuf SCheduler log
+     * 
      * This method must be polled as opposed to the other logging methods that are event driven.
      * <p>Thus, this Scheduler logging can be supressed by not polling it, logEnabled = false, or
-     * not selecting useDataLog.
+     * not selecting useDataLog. There won't be any lopg to format as next if the Scheduler log is
+     * not created as described above or in the WPILib telemetry documentation.
      */
     public void schedulerLogEntry()
     {
+        // options to suppress logging even if polled
         if (!logEnabled ||  !m_logsSelector.contains(LogsSelector.useDataLog))
         {
             return;
         }
 
-        if (schedulerTopic == null) // first time switch; topic wasn't ready until now
+        // This method usually runs before the Scheduler log is ready
+        if (schedulerTopic == null) // "first" time switch; topic wasn't ready yet
         {
-        schedulerTopic = m_nt.getTopic("/Telemetry/Robot/scheduler");
-        schedulerEntry = schedulerTopic.getGenericEntry();
-        }
-            var schedulerEntryData = schedulerEntry.getRaw(new byte[]{0});
-            var snapshot = new SchedulerSnapshot();
-            try {// parseFrom throws an IOException subclass on bad data, so catch or declare it.
-                SchedulerSnapshot.unpackInto(snapshot, ProtobufScheduler.parseFrom(schedulerEntryData));
-            } catch (InvalidProtocolBufferException e) {
-                e.printStackTrace();
+            schedulerTopic = m_nt.getTopic("/Telemetry/Robot/scheduler");
+            if (schedulerTopic == null)
+            {
+                return;
             }
-            m_schedulerCommandLogEntrygLog.set(
-                "queued " + snapshot.queued +
-                " running " + snapshot.running +
-                " last time " + snapshot.lastTimeMs);
+        }
+        if (schedulerEntry == null) // should be ready now but check to make sure
+        {
+            schedulerEntry = schedulerTopic.getGenericEntry();
+            if (schedulerEntry == null)
+            {
+                return;
+            }
+        }
+        var schedulerEntryData = schedulerEntry.getRaw(new byte[]{0});
+        var snapshot = new SchedulerSnapshot();
+        
+        // parseFrom throws an exception on bad data, so catch or declare it.
+        try { 
+            SchedulerSnapshot.unpackInto(snapshot, ProtobufScheduler.parseFrom(schedulerEntryData));
+        } catch (InvalidProtocolBufferException e) {
+            e.printStackTrace();
+        }
+        m_schedulerCommandLogEntrygLog.set(
+            "queued " + snapshot.queued +
+            " running " + snapshot.running +
+            " last time " + snapshot.lastTimeMs);
     }
 }
 /*
@@ -541,4 +596,54 @@ When the interrupter ends somehow and there isn't another command for the requir
 then the default command is scheduled and mounted to run.
 If the default command ends normally (likely that shouldn't happen), it is immediately
 scheduled again.
+*/
+/*
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableEvent;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.NetworkTableType;
+import edu.wpi.first.networktables.NetworkTableValue;
+import java.util.Arrays;
+import java.util.EnumSet;
+
+public class SchedulerTelemetryListener {
+  private final int listenerHandle;
+  private final NetworkTable robotTable;
+
+  public SchedulerTelemetryListener() {
+    NetworkTableInstance inst = NetworkTableInstance.getDefault();
+    robotTable = inst.getTable("/Telemetry/Robot");
+
+    listenerHandle = robotTable.addListener(
+        "scheduler",
+        EnumSet.of(NetworkTableEvent.Kind.kValueAll),
+        (table, key, event) -> {
+          NetworkTableValue value = event.valueData.value;
+          NetworkTableType ntType = value.getType();
+          Object rawObj = value.getValue();
+
+          System.out.println("Key: " + key);
+          System.out.println("NT Type: " + ntType); // e.g., kString, kStringArray, kRaw
+          System.out.println("Java Class: " + (rawObj != null ? rawObj.getClass().getSimpleName() : "null"));
+          System.out.println("Value: " + formatValue(value));
+        });
+  }
+
+  // Helper to cleanly print arrays or raw bytes instead of memory addresses
+  private String formatValue(NetworkTableValue value) {
+    return switch (value.getType()) {
+      case kBooleanArray -> Arrays.toString(value.getBooleanArray());
+      case kDoubleArray -> Arrays.toString(value.getDoubleArray());
+      case kFloatArray -> Arrays.toString(value.getFloatArray());
+      case kIntegerArray -> Arrays.toString(value.getIntegerArray());
+      case kStringArray -> Arrays.toString(value.getStringArray());
+      case kRaw -> "byte[" + value.getRaw().length + "] " + Arrays.toString(value.getRaw());
+      default -> String.valueOf(value.getValue());
+    };
+  }
+
+  public void stop() {
+    robotTable.removeListener(listenerHandle);
+  }
+}
 */
