@@ -231,10 +231,10 @@ public class Robot extends OpModeRobot {
   // unpack the data.
 
   // A text version of these data is made herein and can be logged. Being text, Data Log Tool will
-  // extract the data (and of course advantageScope will also).
+  // extract the data (and of course advantageScope will also but not as nicely as the ProtoBuf version).
 
   // To activate the text logging of the Scheduler, the ProtoBuf logging must first be activated.
-  // The Scheduler logging data is activated by either of two methods:
+  // The Scheduler logging data is activated by either of two methods (or a third way):
   // 1. With the Scheduler referenced by a field variable such as in this example, the @Logged
   //    telemetry function will activate the Scheduler log that can be read by AdvantageScope but
   //    shows <invalid> from DataLog Tool output.
@@ -242,12 +242,16 @@ public class Robot extends OpModeRobot {
   //    private final ProtobufLogEntry<Scheduler> schedulerLog =
   //        ProtobufLogEntry.create(DataLogManager.getLog(), "Scheduler", Scheduler.proto);
   //    and periodically run: schedulerLog.append(scheduler);
+  // 3. Another possibility is to periodically run Telemetry.log("scheduler", scheduler);
+  //    But that goes to a different table so the table picked up by the text conversion method
+  //    described below would have to change:
+  //    "/Telemetry/scheduler" instead of "/Telemetry/Robot/scheduler"
 
-  // The text version of the Scheduler logging can further be formated and put into NT from the above
-  // produced log:
-  // periodically run after the Scheduler log is made:
+  // A text version of the Scheduler logging can be formatted and put into NT from the above
+  //  produced ProtoBuf formatted log:
+  // Periodically run after the Scheduler log is made:
   //  RobotContainer.getM_commandSchedulerLog().schedulerLogEntry();
-  // An essentially similar logging of textual SCheduler data can be made with an NT listener. That
+  // An essentially similar logging of textual Scheduler data can be made with an NT listener. That
   // code is included but not used as it is redundant results to the polled data formatter.
 
 
@@ -304,16 +308,16 @@ public class Robot extends OpModeRobot {
   @Override
   public void robotPeriodic() {
     scheduler.run(); // check all triggers and run all scheduled commands
-    // Update telemetry
-    Epilogue.update(this);
-    // The Scheduler log is always put to NT - at least when Telemetry is on this
-    // So tThe following statement doesn't seem to be needed.
-    // But DataLog Tool shows <invalid> (not implemented) so that cannot be used to view the data.
-    // But AdvantageScope does parse the data correctly.
-    // Or use the text parser version of the Scheduler log that is included herein.
+
+    Epilogue.update(this); // Update telemetry (@Logged of Robot.java in this case)
+
     // using @Logged in this project so this statement is not required:
     // schedulerLog.append(scheduler);
-    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry(); // polled version of text scheduler log
+
+    // another way to log the Scheduler (different output table)
+    // Telemetry.log("scheduler", scheduler);
+
+    RobotContainer.getM_commandSchedulerLog().schedulerLogEntry(); // format text of above scheduler log
   }
 
   /** Function called periodically while the robot is enabled and there is a current opmode. */
